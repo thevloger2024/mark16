@@ -661,9 +661,9 @@ A task must not be marked Done merely because files were written or committed. T
 
 ### Task overview
 
-| Task ID | Task name | Depends on | Completion evidence |
-|---|---|---|---|
-| P1-T01 | Confirm and link project specification | None | README links to this plan and image policy |
+| Task ID | Task name | Depends on | Status | Completion evidence |
+|---|---|---|---|---|
+| P1-T01 | Confirm and link project specification | None | Done | README links to this plan and image policy |
 | P1-T02 | Audit local development environment | T01 | Tool/version audit recorded |
 | P1-T03 | Prepare Rust toolchain and WASM target | T02 | Stable Rust, Cargo, rustfmt, Clippy and target verified |
 | P1-T04 | Establish repository hygiene and CI baseline | T01 | Ignore rules and CI baseline checked |
@@ -678,22 +678,22 @@ A task must not be marked Done merely because files were written or committed. T
 | P1-T13 | Complete automated checks and CI | T06–T12 | Required checks pass locally and in GitHub Actions |
 | P1-T14 | Complete setup documentation and Part 1 review | T13 | Fresh setup instructions verified; Part 1 acceptance signed off |
 
-Initial status: all implementation tasks are Not started. The creation of this task board is documentation work; it does not mean the Rust application foundation is implemented.
+Current status: P1-T01 is Done after the README links were added and verified. P1-T02 through P1-T14 are Not started. The Rust application foundation is not yet implemented.
 
 ### P1-T01 — Confirm and link project specification
 
 **Goal:** Make the Part 1 plan easy to find and keep the project documentation consistent.
 
 Subtasks:
-- [ ] Keep this document as the Part 1 source of truth.
-- [ ] Confirm the Image Sourcing Policy link resolves.
-- [ ] Add or verify a README link to this Part 1 plan.
-- [ ] Check that the README describes the current planning status accurately.
+- [x] Keep this document as the Part 1 source of truth.
+- [x] Confirm the Image Sourcing Policy link resolves.
+- [x] Add the README link to this Part 1 plan and the image policy.
+- [x] Update the README technology/development summary and planning status.
 
 Acceptance criteria:
-- README links to this plan and the image policy.
-- The Part 1 plan and README do not claim the application has already been built.
-- Both documentation links open on GitHub.
+- README links to this plan and the image policy. **Verified.**
+- The Part 1 plan and README do not claim the application has already been built. **Verified.**
+- Both documentation links open on GitHub. **Verified by fetching the files.**
 
 ### P1-T02 — Audit local development environment
 
@@ -968,6 +968,7 @@ Do not silently change the plan only in chat. If GitHub update fails, report tha
 |---|---|---|---|---|
 | 2026-12-03 | Created the initial Part 1 technical foundation plan | Establish the Rust-first architecture, free-first service strategy, image rights policy, and Part 1 completion criteria | All Part 1 tasks | Initial plan commit |
 | 2026-12-03 | Broke Part 1 into task IDs P1-T01 through P1-T14; added task dependencies, checklists, acceptance criteria, task status rules, code-comment policy, and plan synchronization procedure | Work will proceed one small verified task at a time, and future plan changes must be reflected in this GitHub document | P1-T01 through P1-T14 | Task-board update |
+| 2026-12-03 | Updated README with links to the Part 1 plan and image policy, Rust-first stack summary, free-first rule, and accurate implementation status; marked P1-T01 Done after verification | Make the task plan discoverable from the repository home page and keep project documentation consistent | P1-T01 | README commit adebc1a; plan status update |
 
 ## 22. Current working position
 
@@ -979,4 +980,4 @@ Do not silently change the plan only in chat. If GitHub update fails, report tha
 - Render/Neon accounts: not assumed to exist.
 - Part 1 completion: **not achieved yet**.
 
-**Next task:** P1-T01 — confirm the README links to the Part 1 plan and image sourcing policy. Once P1-T01 is verified, proceed to P1-T02.
+**Next task:** P1-T02 — audit the local Windows development environment before installing or changing any tools.
