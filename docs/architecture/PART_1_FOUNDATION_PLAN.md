@@ -642,3 +642,341 @@ Development and tests use the owner's local tools and local PostgreSQL. Neon Fre
 Image discovery uses Wikimedia Commons, Openverse, Wikidata references, and selected Library of Congress records, subject to item-level licensing and rights checks. Studio assets require written permission. No unverified image is published.
 
 **Part 1 remains in planning status until the implementation stages and all required completion tests have been completed.**
+
+
+---
+
+## 20. Part 1 task board
+
+This task board is the working checklist for Part 1. Complete tasks in order unless a task is explicitly marked independent. Normally keep only one task active at a time.
+
+### Status definitions
+
+- [ ] **Not started** — work has not begun.
+- [~] **In progress** — work is actively being completed.
+- [!] **Blocked** — a named blocker prevents progress.
+- [x] **Done** — acceptance criteria passed and evidence was checked.
+
+A task must not be marked Done merely because files were written or committed. The build, test, or manual evidence specified in its acceptance criteria must be checked first.
+
+### Task overview
+
+| Task ID | Task name | Depends on | Completion evidence |
+|---|---|---|---|
+| P1-T01 | Confirm and link project specification | None | README links to this plan and image policy |
+| P1-T02 | Audit local development environment | T01 | Tool/version audit recorded |
+| P1-T03 | Prepare Rust toolchain and WASM target | T02 | Stable Rust, Cargo, rustfmt, Clippy and target verified |
+| P1-T04 | Establish repository hygiene and CI baseline | T01 | Ignore rules and CI baseline checked |
+| P1-T05 | Create compatible Leptos/Axum Cargo scaffold | T03, T04 | Clean Cargo build |
+| P1-T06 | Build Leptos SSR and hydration foundation | T05 | Initial route renders and hydrates |
+| P1-T07 | Build Axum server and health endpoints | T05 | Server starts and health checks respond |
+| P1-T08 | Add configuration, errors, logging and security baseline | T05, T07 | Config/error/security tests pass |
+| P1-T09 | Prepare isolated local PostgreSQL database | T02 | Separate CineWiki DB connection succeeds |
+| P1-T10 | Add SQLx pool and migration foundation | T05, T08, T09 | Clean migration and DB integration test pass |
+| P1-T11 | Add image-source and rights foundation | T05, T08 | Rights model and safe placeholder fallback tested |
+| P1-T12 | Assemble initial CineWiki application shell | T06, T07, T08 | Browser displays working initial app shell |
+| P1-T13 | Complete automated checks and CI | T06–T12 | Required checks pass locally and in GitHub Actions |
+| P1-T14 | Complete setup documentation and Part 1 review | T13 | Fresh setup instructions verified; Part 1 acceptance signed off |
+
+Initial status: all implementation tasks are Not started. The creation of this task board is documentation work; it does not mean the Rust application foundation is implemented.
+
+### P1-T01 — Confirm and link project specification
+
+**Goal:** Make the Part 1 plan easy to find and keep the project documentation consistent.
+
+Subtasks:
+- [ ] Keep this document as the Part 1 source of truth.
+- [ ] Confirm the Image Sourcing Policy link resolves.
+- [ ] Add or verify a README link to this Part 1 plan.
+- [ ] Check that the README describes the current planning status accurately.
+
+Acceptance criteria:
+- README links to this plan and the image policy.
+- The Part 1 plan and README do not claim the application has already been built.
+- Both documentation links open on GitHub.
+
+### P1-T02 — Audit local development environment
+
+**Goal:** Check what is already installed before asking the owner to install anything.
+
+Subtasks:
+- [ ] Check Windows version and architecture.
+- [ ] Check Git installation and version.
+- [ ] Check VS Code availability.
+- [ ] Check Rust/Cargo availability without changing existing installations.
+- [ ] Check whether the WebAssembly target is installed.
+- [ ] Check local PostgreSQL availability and version.
+- [ ] Check available disk space and project folder location.
+- [ ] Record missing tools and exact versions in setup notes.
+
+Acceptance criteria:
+- A short environment audit is recorded.
+- Existing PostgreSQL databases belonging to other projects are not changed.
+- No duplicate installation is performed unnecessarily.
+
+### P1-T03 — Prepare Rust toolchain and WASM target
+
+**Goal:** Make the laptop ready to build the selected stable Rust/Leptos application.
+
+Subtasks:
+- [ ] Install or select the stable Rust toolchain only if required.
+- [ ] Verify rustc and Cargo.
+- [ ] Verify rustfmt and Clippy components.
+- [ ] Add the wasm32-unknown-unknown target.
+- [ ] Install/verify cargo-leptos using current compatible official instructions.
+- [ ] Record toolchain selection in rust-toolchain.toml when the project scaffold exists.
+
+Acceptance criteria:
+- All required tools report expected versions.
+- A minimal test target build works.
+- No nightly toolchain is introduced without a documented reason.
+
+### P1-T04 — Establish repository hygiene and CI baseline
+
+**Goal:** Protect the public repository and prepare repeatable build checks.
+
+Subtasks:
+- [ ] Review the existing .gitignore.
+- [ ] Ensure .env, local databases, build output, logs, and private uploads are excluded.
+- [ ] Create .env.example later with placeholders only; never store real secrets.
+- [ ] Add .gitattributes if line-ending consistency needs it.
+- [ ] Create a minimal GitHub Actions workflow after the Cargo project exists.
+- [ ] Use standard public-repository runners and avoid paid CI products.
+
+Acceptance criteria:
+- A test secret placed in a local .env file is not included in Git changes.
+- CI workflow syntax is valid.
+- CI does not require paid credentials or paid services.
+
+### P1-T05 — Create compatible Leptos/Axum Cargo scaffold
+
+**Goal:** Create the smallest supported Rust full-stack application using mutually compatible stable dependencies.
+
+Subtasks:
+- [ ] Check current official Leptos/Axum starter documentation.
+- [ ] Select and document compatible crate versions.
+- [ ] Create the Cargo package and target structure.
+- [ ] Add Leptos, leptos_axum, Axum, Tokio, and only dependencies actually needed.
+- [ ] Generate and commit Cargo.lock.
+- [ ] Confirm the project compiles before adding more features.
+
+Acceptance criteria:
+- A clean checkout can resolve dependencies.
+- cargo check --all-targets passes.
+- No unrelated or unnecessary framework is added.
+
+### P1-T06 — Build Leptos SSR and hydration foundation
+
+**Goal:** Establish server-rendered pages and browser hydration.
+
+Subtasks:
+- [ ] Create the Leptos application root.
+- [ ] Configure the selected SSR mode.
+- [ ] Configure browser hydration and WASM build target.
+- [ ] Add a minimal route and not-found state.
+- [ ] Add loading/error boundary foundations.
+- [ ] Confirm internal route navigation does not require an unnecessary full reload.
+
+Acceptance criteria:
+- The initial page HTML is rendered by the server.
+- Browser hydration completes without fatal errors.
+- A direct URL request renders the expected page.
+- No final visual design from Part 2 is required yet.
+
+### P1-T07 — Build Axum server and health endpoints
+
+**Goal:** Create the native HTTP server that hosts the Leptos application.
+
+Subtasks:
+- [ ] Create shared server state.
+- [ ] Configure Axum routes and Leptos integration.
+- [ ] Add a liveness endpoint.
+- [ ] Add a readiness endpoint that can later include database status.
+- [ ] Configure graceful shutdown.
+- [ ] Add request identifiers to requests/logs.
+
+Acceptance criteria:
+- The application starts on the configured address/port.
+- Liveness returns the documented healthy response.
+- Readiness does not expose secrets or internal stack traces.
+- Server shutdown is handled cleanly.
+
+### P1-T08 — Add configuration, errors, logging and security baseline
+
+**Goal:** Make the application configuration predictable and safe.
+
+Subtasks:
+- [ ] Parse environment variables into typed configuration.
+- [ ] Fail early with clear diagnostics when required values are missing or invalid.
+- [ ] Create an ignored local .env and a safe .env.example.
+- [ ] Add structured tracing/logging.
+- [ ] Redact secrets and sensitive values from logs.
+- [ ] Add central typed error handling.
+- [ ] Add baseline security headers, body-size limits, timeouts, and explicit CORS policy.
+- [ ] Document how production cookies and secrets differ from local development.
+
+Acceptance criteria:
+- Invalid configuration fails safely.
+- No passwords, tokens, cookies, or database URLs appear in logs.
+- Public error responses do not expose internal implementation details.
+- No wildcard credentialed CORS is configured.
+
+### P1-T09 — Prepare isolated local PostgreSQL database
+
+**Goal:** Use the installed local PostgreSQL server without affecting other projects.
+
+Subtasks:
+- [ ] Verify PostgreSQL service status.
+- [ ] Create a separate database named cinewiki_dev if it does not already exist.
+- [ ] Use a dedicated local development role where practical.
+- [ ] Store the connection string only in local environment configuration.
+- [ ] Verify connection using a simple client command.
+- [ ] Do not modify or reuse another project's database.
+
+Acceptance criteria:
+- A connection to cinewiki_dev succeeds.
+- The database is separate from all other project databases.
+- No password or connection secret is committed.
+
+### P1-T10 — Add SQLx pool and migration foundation
+
+**Goal:** Connect the Rust application safely to PostgreSQL and make schema changes repeatable.
+
+Subtasks:
+- [ ] Add SQLx with PostgreSQL and Tokio-compatible runtime features.
+- [ ] Create the connection-pool module.
+- [ ] Add connection timeout and pool configuration.
+- [ ] Create the migrations directory and first minimal migration only where necessary.
+- [ ] Add a migration runner.
+- [ ] Add a basic database read/write integration test.
+- [ ] Configure CI to run integration tests against a temporary PostgreSQL service.
+
+Acceptance criteria:
+- The application can connect to the isolated local database.
+- Migrations apply to a clean database.
+- A basic integration test passes.
+- SQL is parameterized; user input is not concatenated into SQL.
+
+### P1-T11 — Add image-source and rights foundation
+
+**Goal:** Make future image integration auditable and safe before displaying third-party images.
+
+Subtasks:
+- [ ] Define a provider-neutral image source interface.
+- [ ] Define image metadata and rights status models.
+- [ ] Preserve original source URL, direct image URL (when permitted), creator, licence, attribution, verification date, and permission reference.
+- [ ] Define allowed approval states.
+- [ ] Add a safe placeholder when an asset is unavailable or unapproved.
+- [ ] Add provider policy notes for Commons, Openverse, Wikidata, and Library of Congress.
+- [ ] Do not publish an image whose rights are unclear.
+
+Acceptance criteria:
+- Rights metadata is representable without tying the model to one image provider.
+- Pending, rejected, and unverified images cannot be displayed as approved assets.
+- Missing images fall back to a placeholder.
+- No paid image API is required.
+
+### P1-T12 — Assemble initial CineWiki application shell
+
+**Goal:** Make the foundation visible in a browser.
+
+Subtasks:
+- [ ] Add the initial CineWiki page.
+- [ ] Add temporary shared layout and placeholder navigation labels.
+- [ ] Add basic responsive behaviour without implementing the final Part 2 design.
+- [ ] Add a sample loading state and not-found state.
+- [ ] Confirm the liveness/readiness endpoints remain available.
+
+Acceptance criteria:
+- The application opens in a browser.
+- The page identifies the project as CineWiki.
+- Links/routes behave as intended.
+- Final colours, typography, poster grids, and homepage content remain deferred to later parts.
+
+### P1-T13 — Complete automated checks and CI
+
+**Goal:** Prove that the foundation can be checked repeatedly.
+
+Subtasks:
+- [ ] Add unit tests for configuration and error mapping.
+- [ ] Add server/health endpoint tests.
+- [ ] Add database integration tests.
+- [ ] Configure formatting checks.
+- [ ] Configure Clippy checks.
+- [ ] Configure Cargo build and tests.
+- [ ] Use a temporary PostgreSQL service for CI database tests.
+- [ ] Review workflow logs for accidentally exposed secrets.
+
+Acceptance criteria:
+- All required local checks pass.
+- GitHub Actions completes successfully on the current branch.
+- No secrets are exposed in workflow logs.
+- Any skipped check has a clearly documented blocker and is not counted as passed.
+
+### P1-T14 — Complete setup documentation and Part 1 review
+
+**Goal:** Ensure the project can be understood and rebuilt from the repository.
+
+Subtasks:
+- [ ] Write Windows local setup instructions.
+- [ ] Document toolchain and dependency requirements.
+- [ ] Document environment variables without real values.
+- [ ] Document database creation and migrations.
+- [ ] Document run, build, format, lint, and test commands.
+- [ ] Document preview hosting limitations and free quotas.
+- [ ] Review every Part 1 acceptance criterion.
+- [ ] Update task states with test evidence.
+- [ ] Record the final Part 1 completion review.
+
+Acceptance criteria:
+- A fresh setup can follow the documentation without relying on undocumented steps.
+- No task is marked Done without evidence.
+- All required Part 1 completion tests pass.
+- The next part can begin without unresolved Part 1 blockers.
+
+## 21. Change notes, comments, and update procedure
+
+The Part 1 plan file is the single source of truth for Part 1 scope, task status, technical decisions, and changes.
+
+### When the plan changes
+
+Whenever the owner and ChatGPT agree to change a Part 1 plan item:
+
+1. Identify the affected section and task IDs.
+2. Update this same file in the GitHub repository.
+3. Add a dated entry to the Change Log below describing what changed, why it changed, and which task IDs are affected.
+4. If the change modifies technical architecture, cost, security, licensing, or deployment, explain its impact and update the relevant decision section.
+5. Commit the change with a descriptive Git commit message.
+6. Fetch the file again from GitHub and verify that the update is present.
+7. Tell the owner the exact changed section and commit result.
+
+Do not silently change the plan only in chat. If GitHub update fails, report that clearly and do not claim the repository is synchronized.
+
+### Code comments and implementation notes
+
+- Add useful comments for non-obvious logic, security-sensitive decisions, tricky async behaviour, database constraints, and provider/licence handling.
+- Explain why a special rule exists, not merely restate what the next line of code does.
+- Add Rust documentation comments (///) to public modules, public functions, and important types when they need explanation.
+- Add SQL comments for non-obvious constraints or migration decisions where useful.
+- Avoid noisy comments on self-explanatory code.
+- Every meaningful code change must have a descriptive Git commit message.
+- When a code change affects a task or architecture decision, add a short implementation note to that task or the Change Log.
+
+### Change Log
+
+| Date | Change | Reason | Affected tasks | Commit |
+|---|---|---|---|---|
+| 2026-12-03 | Created the initial Part 1 technical foundation plan | Establish the Rust-first architecture, free-first service strategy, image rights policy, and Part 1 completion criteria | All Part 1 tasks | Initial plan commit |
+| 2026-12-03 | Broke Part 1 into task IDs P1-T01 through P1-T14; added task dependencies, checklists, acceptance criteria, task status rules, code-comment policy, and plan synchronization procedure | Work will proceed one small verified task at a time, and future plan changes must be reflected in this GitHub document | P1-T01 through P1-T14 | Task-board update |
+
+## 22. Current working position
+
+- Planning document: present in GitHub.
+- Image sourcing policy: present in GitHub.
+- Task board: created; all implementation tasks are Not started.
+- Rust application code: not yet created.
+- Local CineWiki database: not yet created or modified.
+- Render/Neon accounts: not assumed to exist.
+- Part 1 completion: **not achieved yet**.
+
+**Next task:** P1-T01 — confirm the README links to the Part 1 plan and image sourcing policy. Once P1-T01 is verified, proceed to P1-T02.
